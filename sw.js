@@ -1,4 +1,4 @@
-const CACHE_NAME = 'finflow-pwa-v1';
+const CACHE_NAME = 'finflow-pwa-v2';
 const STATIC_ASSETS = [
   './',
   './index.html',

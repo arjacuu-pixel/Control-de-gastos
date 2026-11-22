@@ -46,6 +46,7 @@
       font-family: 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
+    /* Custom scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -102,7 +103,7 @@
           <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">FinFlow</h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
-            IndexedDB · 100% Offline
+            100% Offline & Privado
           </p>
         </div>
       </div>
@@ -110,7 +111,7 @@
       <!-- Selector de Mes Activo + Instalar PWA + Tema + Botón Rápido -->
       <div class="flex items-center gap-2">
         <button id="btn-install-pwa" onclick="installPWA()" class="hidden items-center gap-1 bg-slate-900 dark:bg-emerald-500/15 text-white dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold px-3 py-2 rounded-xl transition">
-          📲 Instalar App
+          📲 Instalar
         </button>
 
         <input type="month" id="month-selector" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -138,7 +139,7 @@
           💳 Cuentas y TDC
         </button>
         <button onclick="switchTab('scheduled')" data-tab="scheduled" class="nav-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200">
-          📅 Gastos Programados
+          📅 Programados
         </button>
         <button onclick="switchTab('categories')" data-tab="categories" class="nav-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200">
           🏷️ Categorías
@@ -168,22 +169,26 @@
               $0.00
             </h2>
             <p class="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-xl">
-              Saldo libre estimado después de cubrir lo que corta este mes en tus TDC y tus gastos programados pendientes.
+              Saldo libre estimado considerando tus ingresos programados pendientes, lo que corta este mes en tus TDC y tus gastos fijos por cubrir.
             </p>
           </div>
 
           <!-- Desglose rápido de la fórmula -->
-          <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5 sm:p-4 text-xs space-y-2 min-w-[250px]">
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5 sm:p-4 text-xs space-y-2 min-w-[260px]">
             <div class="flex justify-between items-center">
               <span class="text-slate-300">Liquidez (Débito + Cash):</span>
               <span id="formula-liquidity" class="font-bold text-emerald-400">+$0.00</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-slate-300">Ingresos programados pend.:</span>
+              <span id="formula-scheduled-income" class="font-bold text-teal-300">+$0.00</span>
             </div>
             <div class="flex justify-between items-center">
               <span class="text-slate-300">TDC a pagar este corte:</span>
               <span id="formula-tdc-current" class="font-bold text-rose-400">-$0.00</span>
             </div>
             <div class="flex justify-between items-center">
-              <span class="text-slate-300">Programados pendientes:</span>
+              <span class="text-slate-300">Gastos programados pend.:</span>
               <span id="formula-scheduled" class="font-bold text-amber-400">-$0.00</span>
             </div>
             <div class="border-t border-white/10 pt-1.5 flex justify-between items-center text-slate-400">
@@ -196,6 +201,7 @@
 
       <!-- 4 Tarjetas de Métricas Clave -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Liquidez Actual -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Liquidez Actual</span>
@@ -205,6 +211,7 @@
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Suma de Débito (TDD) + Efectivo</p>
         </div>
 
+        <!-- TDC a pagar al corte este mes -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">TDC al Corte (Mes)</span>
@@ -214,6 +221,7 @@
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Gastos antes de fecha de corte</p>
         </div>
 
+        <!-- TDC Siguiente Ciclo -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">TDC Siguiente Corte</span>
@@ -223,18 +231,20 @@
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Compras post-corte (pasan al otro mes)</p>
         </div>
 
+        <!-- Gastos Programados Pendientes -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Compromisos Pendientes</span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Programados Pendientes</span>
             <span class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-base">⏳</span>
           </div>
           <div id="kpi-scheduled" class="text-2xl font-bold text-amber-600 dark:text-amber-400">$0.00</div>
-          <p id="kpi-scheduled-count" class="text-xs text-slate-500 dark:text-slate-400 mt-1">0 pagos fijos por cubrir</p>
+          <p id="kpi-scheduled-count" class="text-xs text-slate-500 dark:text-slate-400 mt-1">0 movimientos fijos por cubrir</p>
         </div>
       </div>
 
       <!-- Gráfica de Categorías + Resumen de Cuentas y Próximos Pagos -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Gráfica de Gastos por Categoría -->
         <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
           <div class="flex items-center justify-between mb-4">
             <div>
@@ -257,6 +267,7 @@
           </div>
         </div>
 
+        <!-- Columna Derecha: Estado de Tarjetas TDC y Programados Urgentes -->
         <div class="lg:col-span-5 space-y-6">
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="flex items-center justify-between mb-3">
@@ -268,7 +279,7 @@
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-base">Compromisos del Mes</h3>
+              <h3 class="font-bold text-base">Programados del Mes</h3>
               <button onclick="switchTab('scheduled')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">Ver todos →</button>
             </div>
             <div id="dashboard-scheduled-list" class="space-y-2.5"></div>
@@ -354,15 +365,15 @@
       <div id="accounts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- ==================== PESTAÑA 4: GASTOS PROGRAMADOS ==================== -->
+    <!-- ==================== PESTAÑA 4: MOVIMIENTOS PROGRAMADOS ==================== -->
     <section id="tab-scheduled" class="tab-content hidden space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-xl font-bold">Gastos Programados y Servicios</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Compromisos fijos del mes. Mientras estén pendientes, se restan de tu balanza final.</p>
+          <h2 class="text-xl font-bold">Ingresos y Gastos Programados</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Programa tu nómina, servicios o pagos fijos. Los pendientes ajustan tu balanza proyectada del mes.</p>
         </div>
         <button onclick="openScheduledModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow transition self-start sm:self-auto">
-          + Programar Gasto
+          + Programar Movimiento
         </button>
       </div>
 
@@ -486,30 +497,34 @@
   </main>
 
   <!-- Barra de Navegación Inferior para Móvil + Botón Flotante -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 glass-card border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 flex items-center justify-around">
-    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center p-1 text-emerald-600 dark:text-emerald-400">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 glass-card border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 flex items-center justify-between">
+    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn flex-1 flex flex-col items-center py-1 text-emerald-600 dark:text-emerald-400">
       <span class="text-base">📊</span>
-      <span class="text-[10px] font-semibold">Balanza</span>
+      <span class="text-[9px] font-semibold">Balanza</span>
     </button>
-    <button onclick="switchTab('transactions')" data-tab="transactions" class="mobile-nav-btn flex flex-col items-center p-1 text-slate-500 dark:text-slate-400">
+    <button onclick="switchTab('transactions')" data-tab="transactions" class="mobile-nav-btn flex-1 flex flex-col items-center py-1 text-slate-500 dark:text-slate-400">
       <span class="text-base">🧾</span>
-      <span class="text-[10px] font-medium">Historial</span>
+      <span class="text-[9px] font-medium">Historial</span>
     </button>
-    <button onclick="switchTab('accounts')" data-tab="accounts" class="mobile-nav-btn flex flex-col items-center p-1 text-slate-500 dark:text-slate-400">
+    <button onclick="switchTab('accounts')" data-tab="accounts" class="mobile-nav-btn flex-1 flex flex-col items-center py-1 text-slate-500 dark:text-slate-400">
       <span class="text-base">💳</span>
-      <span class="text-[10px] font-medium">Cuentas</span>
+      <span class="text-[9px] font-medium">Cuentas</span>
     </button>
     <!-- Botón Central (+) -->
-    <button onclick="openTransactionModal()" class="w-11 h-11 -mt-4 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center text-2xl font-bold shadow-lg shadow-emerald-600/30 active:scale-95 transition">
+    <button onclick="openTransactionModal()" class="w-11 h-11 -mt-5 mx-0.5 shrink-0 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center text-2xl font-bold shadow-lg shadow-emerald-600/30 active:scale-95 transition">
       +
     </button>
-    <button onclick="switchTab('scheduled')" data-tab="scheduled" class="mobile-nav-btn flex flex-col items-center p-1 text-slate-500 dark:text-slate-400">
+    <button onclick="switchTab('scheduled')" data-tab="scheduled" class="mobile-nav-btn flex-1 flex flex-col items-center py-1 text-slate-500 dark:text-slate-400">
       <span class="text-base">📅</span>
-      <span class="text-[10px] font-medium">Fijos</span>
+      <span class="text-[9px] font-medium">Fijos</span>
     </button>
-    <button onclick="switchTab('backup')" data-tab="backup" class="mobile-nav-btn flex flex-col items-center p-1 text-slate-500 dark:text-slate-400">
+    <button onclick="switchTab('categories')" data-tab="categories" class="mobile-nav-btn flex-1 flex flex-col items-center py-1 text-slate-500 dark:text-slate-400">
+      <span class="text-base">🏷️</span>
+      <span class="text-[9px] font-medium">Categorías</span>
+    </button>
+    <button onclick="switchTab('backup')" data-tab="backup" class="mobile-nav-btn flex-1 flex flex-col items-center py-1 text-slate-500 dark:text-slate-400">
       <span class="text-base">🔐</span>
-      <span class="text-[10px] font-medium">Respaldo</span>
+      <span class="text-[9px] font-medium">Respaldo</span>
     </button>
   </nav>
 
@@ -560,13 +575,18 @@
         <div id="tx-tdc-hint" class="hidden text-xs px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-700 dark:text-sky-300"></div>
 
         <div id="tx-category-group">
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Categoría</label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Categoría</label>
+            <button type="button" onclick="openCategoryModal(document.getElementById('tx-type').value)" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+              + Nueva categoría
+            </button>
+          </div>
           <select id="tx-category" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Comentario o Nota (¿En qué fue?)</label>
-          <input type="text" id="tx-note" placeholder="Ej. Tacos con amigos, Tanque lleno, Recibo CFE..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Comentario / Nota (Opcional)</label>
+          <input type="text" id="tx-note" placeholder="Ej. Tacos con amigos, tanque lleno..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
 
         <div class="flex gap-2 pt-2">
@@ -632,7 +652,7 @@
     </div>
   </div>
 
-  <!-- Modal 3: Pagar Tarjeta de Crédito -->
+  <!-- Modal 3: Pagar Tarjeta de Crédito (Transferencia TDD -> TDC) -->
   <div id="modal-pay-tdc" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
@@ -670,19 +690,30 @@
     </div>
   </div>
 
-  <!-- Modal 4: Agregar / Editar Gasto Programado -->
+  <!-- Modal 4: Agregar / Editar Movimiento Programado -->
   <div id="modal-scheduled" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 id="sched-modal-title" class="font-bold text-lg">Programar Gasto Fijo</h3>
+        <h3 id="sched-modal-title" class="font-bold text-lg">Programar Movimiento Fijo</h3>
         <button onclick="closeModal('modal-scheduled')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
       </div>
 
       <form id="form-scheduled" onsubmit="saveScheduled(event)" class="space-y-3.5">
         <input type="hidden" id="sched-id" />
+
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+          <button type="button" id="btn-sched-expense" onclick="setSchedType('expense')" class="py-2 rounded-lg text-xs sm:text-sm font-bold bg-rose-600 text-white shadow transition">
+            📉 Gasto Fijo
+          </button>
+          <button type="button" id="btn-sched-income" onclick="setSchedType('income')" class="py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 transition">
+            📈 Ingreso / Nómina
+          </button>
+        </div>
+        <input type="hidden" id="sched-type" value="expense" />
+
         <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Concepto (Ej. Internet Fibra, Luz CFE, Renta)</label>
-          <input type="text" id="sched-name" required placeholder="Ej. Recibo de Internet" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm" />
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Concepto (Ej. Quincena Nómina, Internet Fibra, Luz)</label>
+          <input type="text" id="sched-name" required placeholder="Ej. Quincena 2 Nómina" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -691,8 +722,8 @@
             <input type="number" step="0.01" min="0.01" id="sched-amount" required placeholder="599.00" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Día límite del mes (1-31)</label>
-            <input type="number" min="1" max="31" id="sched-day" required value="20" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Día del mes (1-31)</label>
+            <input type="number" min="1" max="31" id="sched-day" required value="15" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
           </div>
         </div>
 
@@ -702,19 +733,19 @@
             <select id="sched-category" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm"></select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Cuenta habitual</label>
+            <label id="sched-account-label" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Cuenta habitual</label>
             <select id="sched-account" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm"></select>
           </div>
         </div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Notas / Referencia (Opcional)</label>
-          <input type="text" id="sched-note" placeholder="Ej. Número de servicio, domiciliado, varía por consumo..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm" />
+          <input type="text" id="sched-note" placeholder="Ej. Depósito quincenal, número de servicio..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
 
         <div class="flex gap-2 pt-2">
           <button type="button" onclick="closeModal('modal-scheduled')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancelar</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold">Guardar Compromiso</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold">Guardar</button>
         </div>
       </form>
     </div>
@@ -780,7 +811,7 @@
         <button onclick="closeModal('modal-set-pin')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
       </div>
       <p class="text-xs text-slate-500 dark:text-slate-400">
-        Elige un PIN numérico de 4 a 6 dígitos. Se solicitará cada vez que abras la app en este navegador.
+        Elige un PIN numérico de 4 a 6 dígitos. Se solicitará cada vez que abras la app en este dispositivo.
       </p>
       <form onsubmit="submitSetPin(event)" class="space-y-3.5">
         <div>
@@ -850,8 +881,8 @@
     // ==================== BASE DE DATOS INDEXEDDB (DEXIE.JS) ====================
     const db = new Dexie('FinFlowDB');
     db.version(1).stores({
-      state: 'key',     // Almacena el estado completo estructurado de FinFlow
-      security: 'key'   // Almacena el hash SHA-256 del PIN y metadatos de seguridad
+      state: 'key',
+      security: 'key'
     });
 
     const LEGACY_STORAGE_KEY = 'finflow_v1_data';
@@ -897,9 +928,10 @@
           { id: 'tx_6', type: 'expense', amount: 680, accountId: 'acc_debit1', categoryId: 'cat_food', date: `${currentYM}-12`, note: 'Sushi fin de semana' }
         ],
         scheduled: [
-          { id: 'sch_1', name: 'Internet Fibra Óptica', amount: 599, day: 20, categoryId: 'cat_services', accountId: 'acc_debit1', note: 'Paquete 200 Mbps', paidMonths: [] },
-          { id: 'sch_2', name: 'Recibo de Luz (CFE)', amount: 750, day: 24, categoryId: 'cat_services', accountId: 'acc_debit1', note: 'Monto variable bimestral', paidMonths: [] },
-          { id: 'sch_3', name: 'Plan Celular + Streaming', amount: 420, day: 10, categoryId: 'cat_subs', accountId: 'acc_tdc1', note: 'Cargo recurrente TDC', paidMonths: [currentYM] }
+          { id: 'sch_0', type: 'income', name: 'Quincena 2 Nómina', amount: 18000, day: 30, categoryId: 'cat_salary', accountId: 'acc_debit1', note: 'Depósito fin de mes', paidMonths: [] },
+          { id: 'sch_1', type: 'expense', name: 'Internet Fibra Óptica', amount: 599, day: 20, categoryId: 'cat_services', accountId: 'acc_debit1', note: 'Paquete 200 Mbps', paidMonths: [] },
+          { id: 'sch_2', type: 'expense', name: 'Recibo de Luz (CFE)', amount: 750, day: 24, categoryId: 'cat_services', accountId: 'acc_debit1', note: 'Monto variable bimestral', paidMonths: [] },
+          { id: 'sch_3', type: 'expense', name: 'Plan Celular + Streaming', amount: 420, day: 10, categoryId: 'cat_subs', accountId: 'acc_tdc1', note: 'Cargo recurrente TDC', paidMonths: [currentYM] }
         ]
       };
     }
@@ -908,7 +940,6 @@
 
     async function initDatabaseAndLoad() {
       try {
-        // Solicitar almacenamiento persistente para que el SO no borre los datos
         if (navigator.storage && navigator.storage.persist) {
           await navigator.storage.persist();
         }
@@ -919,7 +950,7 @@
           return;
         }
 
-        // Migración automática si el usuario ya tenía datos previos en localStorage
+        // Migración automática si había datos previos en localStorage
         const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
         if (legacyRaw) {
           const parsedLegacy = JSON.parse(legacyRaw);
@@ -930,7 +961,6 @@
           }
         }
 
-        // Primera vez: guardar datos iniciales
         const seed = getSeedData();
         appData = seed;
         await saveData(seed);
@@ -1057,7 +1087,7 @@
 
       const jsonString = JSON.stringify({
         app: 'FinFlow',
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
         data: appData
       });
@@ -1172,7 +1202,8 @@
       let totalLiquidity = 0;
       let tdcCurrentCutoffTotal = 0;
       let tdcNextCycleTotal = 0;
-      let scheduledPendingTotal = 0;
+      let scheduledPendingExpenseTotal = 0;
+      let scheduledPendingIncomeTotal = 0;
       let scheduledPendingCount = 0;
 
       const accountStats = {};
@@ -1236,21 +1267,27 @@
         }
       });
 
-      appData.scheduled.forEach(item => {
+      (appData.scheduled || []).forEach(item => {
         const isPaid = item.paidMonths && item.paidMonths.includes(selectedYM);
         if (!isPaid) {
-          scheduledPendingTotal += Number(item.amount);
+          const itemType = item.type || 'expense';
+          if (itemType === 'income') {
+            scheduledPendingIncomeTotal += Number(item.amount);
+          } else {
+            scheduledPendingExpenseTotal += Number(item.amount);
+          }
           scheduledPendingCount++;
         }
       });
 
-      const projectedEndBalance = totalLiquidity - tdcCurrentCutoffTotal - scheduledPendingTotal;
+      const projectedEndBalance = totalLiquidity + scheduledPendingIncomeTotal - tdcCurrentCutoffTotal - scheduledPendingExpenseTotal;
 
       return {
         totalLiquidity,
         tdcCurrentCutoffTotal,
         tdcNextCycleTotal,
-        scheduledPendingTotal,
+        scheduledPendingTotal: scheduledPendingExpenseTotal,
+        scheduledPendingIncomeTotal,
         scheduledPendingCount,
         projectedEndBalance,
         accountStats
@@ -1278,6 +1315,7 @@
       }`;
 
       document.getElementById('formula-liquidity').textContent = `+${formatMoney(stats.totalLiquidity)}`;
+      document.getElementById('formula-scheduled-income').textContent = `+${formatMoney(stats.scheduledPendingIncomeTotal)}`;
       document.getElementById('formula-tdc-current').textContent = `-${formatMoney(stats.tdcCurrentCutoffTotal)}`;
       document.getElementById('formula-scheduled').textContent = `-${formatMoney(stats.scheduledPendingTotal)}`;
       document.getElementById('formula-tdc-next').textContent = formatMoney(stats.tdcNextCycleTotal);
@@ -1286,7 +1324,7 @@
       document.getElementById('kpi-tdc-current').textContent = formatMoney(stats.tdcCurrentCutoffTotal);
       document.getElementById('kpi-tdc-next').textContent = formatMoney(stats.tdcNextCycleTotal);
       document.getElementById('kpi-scheduled').textContent = formatMoney(stats.scheduledPendingTotal);
-      document.getElementById('kpi-scheduled-count').textContent = `${stats.scheduledPendingCount} compromiso(s) pendiente(s)`;
+      document.getElementById('kpi-scheduled-count').textContent = `${stats.scheduledPendingCount} programado(s) pendiente(s)`;
 
       const monthExpenses = appData.transactions.filter(
         tx => tx.type === 'expense' && tx.date.startsWith(selectedYM)
@@ -1383,22 +1421,27 @@
       }
 
       const dashSchedList = document.getElementById('dashboard-scheduled-list');
-      if (appData.scheduled.length === 0) {
-        dashSchedList.innerHTML = `<p class="text-xs text-slate-400">Sin compromisos programados.</p>`;
+      if (!appData.scheduled || appData.scheduled.length === 0) {
+        dashSchedList.innerHTML = `<p class="text-xs text-slate-400">Sin movimientos programados.</p>`;
       } else {
         dashSchedList.innerHTML = appData.scheduled.slice(0, 4).map(item => {
           const isPaid = item.paidMonths && item.paidMonths.includes(selectedYM);
+          const isIncome = item.type === 'income';
           return `
             <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs">
               <div class="min-w-0">
-                <p class="font-semibold truncate ${isPaid ? 'line-through text-slate-400' : ''}">${item.name}</p>
-                <p class="text-[11px] text-slate-400">Día ${item.day} · ${formatMoney(item.amount)}</p>
+                <p class="font-semibold truncate ${isPaid ? 'line-through text-slate-400' : ''}">
+                  ${isIncome ? '📈' : '📉'} ${item.name}
+                </p>
+                <p class="text-[11px] ${isIncome ? 'text-emerald-500 font-medium' : 'text-slate-400'}">
+                  Día ${item.day} · ${isIncome ? '+' : '-'}${formatMoney(item.amount)}
+                </p>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="openEditScheduledModal('${item.id}')" title="Editar compromiso" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-500 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition">✏️</button>
+                <button onclick="openEditScheduledModal('${item.id}')" title="Editar programado" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-500 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition">✏️</button>
                 ${isPaid
                   ? `<span class="text-emerald-500 font-bold px-2">✓</span>`
-                  : `<button onclick="payScheduledItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Pagar</button>`
+                  : `<button onclick="payScheduledItem('${item.id}')" class="px-2.5 py-1 rounded-lg ${isIncome ? 'bg-teal-600 hover:bg-teal-500' : 'bg-emerald-600 hover:bg-emerald-500'} text-white font-semibold">${isIncome ? 'Recibir' : 'Pagar'}</button>`
                 }
               </div>
             </div>
@@ -1580,34 +1623,42 @@
 
     function renderScheduled(selectedYM) {
       const container = document.getElementById('scheduled-list');
-      if (appData.scheduled.length === 0) {
-        container.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-8 text-center text-sm text-slate-400 border border-slate-200 dark:border-slate-800">No tienes gastos programados aún. Agrega luz, internet, renta o suscripciones.</div>`;
+      if (!appData.scheduled || appData.scheduled.length === 0) {
+        container.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-8 text-center text-sm text-slate-400 border border-slate-200 dark:border-slate-800">No tienes ingresos ni gastos programados aún. Agrega tu nómina, luz, internet o suscripciones.</div>`;
         return;
       }
 
       container.innerHTML = appData.scheduled.map(item => {
         const isPaid = item.paidMonths && item.paidMonths.includes(selectedYM);
-        const cat = appData.categories.find(c => c.id === item.categoryId) || { name: 'Servicio', emoji: '📅' };
+        const isIncome = item.type === 'income';
+        const cat = appData.categories.find(c => c.id === item.categoryId) || { name: isIncome ? 'Ingreso' : 'Servicio', emoji: '📅' };
         const acc = appData.accounts.find(a => a.id === item.accountId) || { name: 'Cuenta' };
 
         return `
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${isPaid ? 'border-emerald-500/30' : 'border-slate-200 dark:border-slate-800'} shadow-sm flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xl shrink-0">
+              <div class="w-11 h-11 rounded-2xl ${isIncome ? 'bg-emerald-500/10' : 'bg-slate-100 dark:bg-slate-800'} flex items-center justify-center text-xl shrink-0">
                 ${cat.emoji}
               </div>
               <div class="min-w-0">
-                <h4 class="font-bold text-sm truncate ${isPaid ? 'line-through text-slate-400' : ''}">${item.name}</h4>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Vence día <strong>${item.day}</strong> · ${acc.name}</p>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h4 class="font-bold text-sm truncate ${isPaid ? 'line-through text-slate-400' : ''}">${item.name}</h4>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded-md font-bold ${isIncome ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}">
+                    ${isIncome ? 'Ingreso' : 'Gasto'}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400">${isIncome ? 'Llega' : 'Vence'} día <strong>${item.day}</strong> · ${acc.name}</p>
                 ${item.note ? `<p class="text-[11px] text-slate-400 italic truncate mt-0.5">"${item.note}"</p>` : ''}
-                <p class="font-extrabold text-base mt-0.5 ${isPaid ? 'text-emerald-500' : 'text-amber-500'}">${formatMoney(item.amount)}</p>
+                <p class="font-extrabold text-base mt-0.5 ${isPaid ? 'text-emerald-500' : isIncome ? 'text-teal-500' : 'text-amber-500'}">
+                  ${isIncome ? '+' : '-'}${formatMoney(item.amount)}
+                </p>
               </div>
             </div>
 
             <div class="flex flex-col items-end gap-2 shrink-0">
               ${isPaid
-                ? `<span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-xs font-bold">✓ Pagado</span>`
-                : `<button onclick="payScheduledItem('${item.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">Marcar Pagado</button>`
+                ? `<span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-xs font-bold">✓ ${isIncome ? 'Recibido' : 'Pagado'}</span>`
+                : `<button onclick="payScheduledItem('${item.id}')" class="px-3.5 py-2 rounded-xl ${isIncome ? 'bg-teal-600 hover:bg-teal-500' : 'bg-emerald-600 hover:bg-emerald-500'} text-white text-xs font-bold shadow">${isIncome ? 'Marcar Recibido' : 'Marcar Pagado'}</button>`
               }
               <div class="flex items-center gap-2.5">
                 <button onclick="openEditScheduledModal('${item.id}')" class="text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-0.5">
@@ -1662,41 +1713,41 @@
       document.getElementById('tx-to-account').innerHTML = tdcOptions;
 
       const allCatOptions = appData.categories.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
-      const expCatOptions = appData.categories.filter(c => c.type === 'expense').map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
-
       document.getElementById('filter-category').innerHTML = `<option value="all">Todas las categorías</option>` + allCatOptions;
-      document.getElementById('sched-category').innerHTML = expCatOptions;
+      updateSchedCategorySelect();
       updateTxCategorySelect();
     }
 
     function updateTxCategorySelect() {
-      const type = document.getElementById('tx-type').value;
-      const catGroup = document.getElementById('tx-category-group');
-      const catSelect = document.getElementById('tx-category');
-      if (type === 'transfer') {
-        catGroup.classList.add('hidden');
-        catSelect.required = false;
-        return;
+      const txType = document.getElementById('tx-type')?.value || 'expense';
+      const targetType = txType === 'income' ? 'income' : 'expense';
+      const filteredCats = appData.categories.filter(c => c.type === targetType);
+      const txCatEl = document.getElementById('tx-category');
+      if (txCatEl) {
+        txCatEl.innerHTML = filteredCats.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
       }
-      catGroup.classList.remove('hidden');
-      catSelect.required = true;
-      const filteredCats = appData.categories.filter(c => c.type === type);
-      catSelect.innerHTML = filteredCats
-        .map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`)
-        .join('');
     }
 
-    // ==================== ACCIONES Y FORMULARIOS ====================
+    function updateSchedCategorySelect() {
+      const schedType = document.getElementById('sched-type')?.value || 'expense';
+      const filteredCats = appData.categories.filter(c => c.type === schedType);
+      const schedCatEl = document.getElementById('sched-category');
+      if (schedCatEl) {
+        schedCatEl.innerHTML = filteredCats.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
+      }
+    }
+
+    // ==================== ACCIONES DE MOVIMIENTOS ====================
     function openTransactionModal() {
       document.getElementById('form-transaction').reset();
       document.getElementById('tx-id').value = '';
       document.getElementById('tx-modal-title').textContent = 'Registrar Movimiento';
       document.getElementById('tx-date').value = todayISO;
       document.getElementById('tx-to-account-group').classList.add('hidden');
-      document.getElementById('tx-account-label').textContent = 'Cuenta / Tarjeta';
-      setTxType('expense');
+      document.getElementById('tx-category-group').classList.remove('hidden');
+      document.getElementById('tx-category').required = true;
       populateSelects();
-      updateTdcCutoffHint();
+      setTxType('expense');
       openModal('modal-transaction');
     }
 
@@ -1706,32 +1757,27 @@
 
       populateSelects();
       document.getElementById('tx-id').value = tx.id;
-      document.getElementById('tx-modal-title').textContent = tx.type === 'transfer' ? 'Editar Pago de TDC' : 'Editar Movimiento';
+      document.getElementById('tx-modal-title').textContent = 'Editar Movimiento';
       document.getElementById('tx-amount').value = tx.amount;
+      document.getElementById('tx-account').value = tx.accountId;
       document.getElementById('tx-date').value = tx.date;
       document.getElementById('tx-note').value = tx.note || '';
 
       if (tx.type === 'transfer') {
-        setTxType('transfer');
-        const debitCashOptions = appData.accounts
-          .filter(a => a.type !== 'credit')
-          .map(a => `<option value="${a.id}">${a.type === 'cash' ? '💵' : '🏦'} ${a.name}</option>`).join('');
-        document.getElementById('tx-account').innerHTML = debitCashOptions;
-        document.getElementById('tx-account').value = tx.accountId;
-        document.getElementById('tx-account-label').textContent = 'Cuenta origen (TDD / Cash)';
+        document.getElementById('tx-type').value = 'transfer';
         document.getElementById('tx-to-account-group').classList.remove('hidden');
-        document.getElementById('tx-to-account').value = tx.toAccountId || '';
+        document.getElementById('tx-category-group').classList.add('hidden');
+        document.getElementById('tx-category').required = false;
+        if (tx.toAccountId) document.getElementById('tx-to-account').value = tx.toAccountId;
+        document.getElementById('tx-tdc-hint').classList.add('hidden');
       } else {
         document.getElementById('tx-to-account-group').classList.add('hidden');
-        document.getElementById('tx-account-label').textContent = 'Cuenta / Tarjeta';
+        document.getElementById('tx-category-group').classList.remove('hidden');
+        document.getElementById('tx-category').required = true;
         setTxType(tx.type);
-        document.getElementById('tx-account').value = tx.accountId;
-        if (tx.categoryId) {
-          document.getElementById('tx-category').value = tx.categoryId;
-        }
+        if (tx.categoryId) document.getElementById('tx-category').value = tx.categoryId;
       }
 
-      updateTdcCutoffHint();
       openModal('modal-transaction');
     }
 
@@ -1740,44 +1786,34 @@
       const btnExp = document.getElementById('btn-type-expense');
       const btnInc = document.getElementById('btn-type-income');
 
-      if (type === 'transfer') {
-        btnExp.className = 'py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 opacity-60 cursor-not-allowed';
-        btnInc.className = 'py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 opacity-60 cursor-not-allowed';
-        btnExp.disabled = true;
-        btnInc.disabled = true;
+      if (type === 'income') {
+        btnInc.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow transition';
+        btnExp.className = 'py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 transition';
       } else {
-        btnExp.disabled = false;
-        btnInc.disabled = false;
-        if (type === 'expense') {
-          btnExp.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-rose-600 text-white shadow transition';
-          btnInc.className = 'py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 transition';
-        } else {
-          btnInc.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow transition';
-          btnExp.className = 'py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 transition';
-        }
+        btnExp.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-rose-600 text-white shadow transition';
+        btnInc.className = 'py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 transition';
       }
       updateTxCategorySelect();
       updateTdcCutoffHint();
     }
 
     function updateTdcCutoffHint() {
-      const accId = document.getElementById('tx-account').value;
-      const dateVal = document.getElementById('tx-date').value;
-      const type = document.getElementById('tx-type').value;
       const hintEl = document.getElementById('tx-tdc-hint');
-
+      const type = document.getElementById('tx-type').value;
+      const accId = document.getElementById('tx-account').value;
+      const dateStr = document.getElementById('tx-date').value;
       const acc = appData.accounts.find(a => a.id === accId);
-      if (acc && acc.type === 'credit' && type === 'expense' && dateVal) {
-        const inCurrent = isTdcExpenseInCurrentCutoff(dateVal, acc.cutoffDay);
-        hintEl.classList.remove('hidden');
-        if (inCurrent) {
-          hintEl.innerHTML = `📌 Esta tarjeta corta el día <strong>${acc.cutoffDay}</strong>. Con esta fecha entra en <strong>este corte</strong> y restará de tu balanza de fin de mes.`;
-        } else {
-          hintEl.innerHTML = `🗓️ Fecha posterior al corte (día <strong>${acc.cutoffDay}</strong>). Con esta fecha pasará al <strong>siguiente ciclo</strong> y no golpeará tu balanza de este mes.`;
-        }
-      } else {
+
+      if (!acc || acc.type !== 'credit' || type !== 'expense' || !dateStr) {
         hintEl.classList.add('hidden');
+        return;
       }
+
+      const inCurrent = isTdcExpenseInCurrentCutoff(dateStr, acc.cutoffDay);
+      hintEl.classList.remove('hidden');
+      hintEl.innerHTML = inCurrent
+        ? `📅 <strong>Entra en este corte (día ${acc.cutoffDay}):</strong> Se descontará de tu balanza proyectada de este mes.`
+        : `🗓️ <strong>Compra post-corte (después del día ${acc.cutoffDay}):</strong> Pasa al siguiente ciclo y no golpea tu balanza de este mes.`;
     }
 
     async function saveTransaction(e) {
@@ -1982,15 +2018,15 @@
         return;
       }
       populateSelects();
-      document.getElementById('pay-date').value = todayISO;
       document.getElementById('pay-amount').value = '';
+      document.getElementById('pay-date').value = todayISO;
       openModal('modal-pay-tdc');
     }
 
     async function submitPayTdc(e) {
       e.preventDefault();
-      const fromId = document.getElementById('pay-from-account').value;
-      const toId = document.getElementById('pay-to-tdc').value;
+      const fromAccountId = document.getElementById('pay-from-account').value;
+      const toAccountId = document.getElementById('pay-to-tdc').value;
       const amount = parseFloat(document.getElementById('pay-amount').value);
       const date = document.getElementById('pay-date').value;
 
@@ -1998,25 +2034,44 @@
         id: 'tx_' + Date.now(),
         type: 'transfer',
         amount,
-        accountId: fromId,
-        toAccountId: toId,
-        date,
+        accountId: fromAccountId,
+        toAccountId,
         categoryId: null,
+        date,
         note: 'Abono / Pago a tarjeta de crédito'
       });
 
       await saveData();
       closeModal('modal-pay-tdc');
       renderAll();
-      showToast('Pago de TDC registrado');
+      showToast('Pago de TDC aplicado correctamente');
     }
 
-    // Gastos Programados
+    // Gastos e Ingresos Programados
+    function setSchedType(type) {
+      document.getElementById('sched-type').value = type;
+      const btnExp = document.getElementById('btn-sched-expense');
+      const btnInc = document.getElementById('btn-sched-income');
+      const accLabel = document.getElementById('sched-account-label');
+
+      if (type === 'income') {
+        btnInc.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow transition';
+        btnExp.className = 'py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 transition';
+        if (accLabel) accLabel.textContent = 'Cuenta donde cae';
+      } else {
+        btnExp.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-rose-600 text-white shadow transition';
+        btnInc.className = 'py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 transition';
+        if (accLabel) accLabel.textContent = 'Cuenta habitual';
+      }
+      updateSchedCategorySelect();
+    }
+
     function openScheduledModal() {
       document.getElementById('form-scheduled').reset();
       document.getElementById('sched-id').value = '';
-      document.getElementById('sched-modal-title').textContent = 'Programar Gasto Fijo';
+      document.getElementById('sched-modal-title').textContent = 'Programar Movimiento Fijo';
       populateSelects();
+      setSchedType('expense');
       openModal('modal-scheduled');
     }
 
@@ -2025,8 +2080,9 @@
       if (!item) return;
 
       populateSelects();
+      setSchedType(item.type || 'expense');
       document.getElementById('sched-id').value = item.id;
-      document.getElementById('sched-modal-title').textContent = 'Editar Gasto Programado';
+      document.getElementById('sched-modal-title').textContent = item.type === 'income' ? 'Editar Ingreso Programado' : 'Editar Gasto Programado';
       document.getElementById('sched-name').value = item.name;
       document.getElementById('sched-amount').value = item.amount;
       document.getElementById('sched-day').value = item.day;
@@ -2039,6 +2095,7 @@
     async function saveScheduled(e) {
       e.preventDefault();
       const editId = document.getElementById('sched-id').value;
+      const type = document.getElementById('sched-type').value || 'expense';
       const name = document.getElementById('sched-name').value.trim();
       const amount = parseFloat(document.getElementById('sched-amount').value);
       const day = parseInt(document.getElementById('sched-day').value, 10);
@@ -2051,6 +2108,7 @@
         if (index !== -1) {
           appData.scheduled[index] = {
             ...appData.scheduled[index],
+            type,
             name,
             amount,
             day,
@@ -2062,12 +2120,14 @@
         await saveData();
         closeModal('modal-scheduled');
         renderAll();
-        showToast('Compromiso actualizado');
+        showToast('Movimiento programado actualizado');
         return;
       }
 
+      if (!appData.scheduled) appData.scheduled = [];
       appData.scheduled.push({
         id: 'sch_' + Date.now(),
+        type,
         name,
         amount,
         day,
@@ -2080,7 +2140,7 @@
       await saveData();
       closeModal('modal-scheduled');
       renderAll();
-      showToast('Gasto programado guardado');
+      showToast(type === 'income' ? 'Ingreso programado guardado' : 'Gasto programado guardado');
     }
 
     async function payScheduledItem(id) {
@@ -2088,6 +2148,7 @@
       const item = appData.scheduled.find(s => s.id === id);
       if (!item) return;
 
+      const isIncome = item.type === 'income';
       if (!item.paidMonths) item.paidMonths = [];
       if (!item.paidMonths.includes(selectedYM)) {
         item.paidMonths.push(selectedYM);
@@ -2096,17 +2157,17 @@
       const dayStr = String(Math.min(28, Math.max(1, item.day))).padStart(2, '0');
       appData.transactions.push({
         id: 'tx_' + Date.now(),
-        type: 'expense',
+        type: isIncome ? 'income' : 'expense',
         amount: item.amount,
         accountId: item.accountId,
         categoryId: item.categoryId,
         date: `${selectedYM}-${dayStr}`,
-        note: `Pago programado: ${item.name}`
+        note: `${isIncome ? 'Ingreso programado' : 'Pago programado'}: ${item.name}`
       });
 
       await saveData();
       renderAll();
-      showToast(`"${item.name}" marcado como pagado`);
+      showToast(isIncome ? `"${item.name}" marcado como recibido` : `"${item.name}" marcado como pagado`);
     }
 
     function requestDeleteScheduled(id) {
@@ -2114,27 +2175,32 @@
       if (!item) return;
 
       openConfirmDeleteModal({
-        title: '¿Eliminar gasto programado?',
+        title: item.type === 'income' ? '¿Eliminar ingreso programado?' : '¿Eliminar gasto programado?',
         message: `Vas a quitar "${item.name}" (${formatMoney(item.amount)} · día ${item.day}).`,
         onConfirm: async () => {
           appData.scheduled = appData.scheduled.filter(s => s.id !== id);
           await saveData();
           renderAll();
-          showToast('Compromiso eliminado', 'info');
+          showToast('Movimiento programado eliminado', 'info');
         }
       });
     }
 
     // Categorías
-    function openCategoryModal() {
+    function openCategoryModal(defaultType = 'expense') {
+      document.getElementById('cat-type').value = defaultType === 'income' ? 'income' : 'expense';
+      document.getElementById('cat-name').value = '';
+      document.getElementById('cat-emoji').value = '🏷️';
       openModal('modal-category');
     }
 
     async function saveCategory(e) {
       e.preventDefault();
+      const newCatId = 'cat_' + Date.now();
+      const newCatType = document.getElementById('cat-type').value;
       appData.categories.push({
-        id: 'cat_' + Date.now(),
-        type: document.getElementById('cat-type').value,
+        id: newCatId,
+        type: newCatType,
         emoji: document.getElementById('cat-emoji').value.trim() || '🏷️',
         name: document.getElementById('cat-name').value.trim(),
         color: document.getElementById('cat-color').value
@@ -2142,6 +2208,9 @@
       await saveData();
       closeModal('modal-category');
       renderAll();
+      if (document.getElementById('tx-type').value === newCatType) {
+        document.getElementById('tx-category').value = newCatId;
+      }
       showToast('Categoría creada');
     }
 
