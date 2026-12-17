@@ -1,7 +1,8 @@
-const CACHE_NAME = 'finflow-pwa-v4';
+const CACHE_NAME = 'nexoflow-pwa-v6';
 const STATIC_ASSETS = [
   './',
   './index.html',
+  './nexobit.js',
   './manifest.json',
   'https://cdn.tailwindcss.com',
   'https://cdn.jsdelivr.net/npm/chart.js',
@@ -31,7 +32,6 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Estrategia Network-First con fallback a caché para funcionar 100% sin internet
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 

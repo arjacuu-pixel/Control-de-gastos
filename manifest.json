@@ -1,16 +1,16 @@
 {
-  "name": "FinFlow - Control de Gastos y Balanza",
-  "short_name": "FinFlow",
-  "description": "Control de gastos personales, tarjetas de crédito con fechas de corte y balanza proyectada 100% offline.",
+  "name": "NEXO Flow - Control Financiero",
+  "short_name": "NEXO Flow",
+  "description": "Control de gastos personales, tarjetas de crédito, balanza proyectada y ahorro gamificado NEXOBit 100% offline.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1120",
+  "background_color": "#0a0f0d",
   "theme_color": "#10b981",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2310b981'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='280' fill='white'%3E%24%3C/text%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230a0f0d'/%3E%3Crect x='84' y='54' width='236' height='404' rx='40' stroke='%2310b981' stroke-width='28' fill='%230a0f0d'/%3E%3Cpath d='M220 196C220 176.12 236.12 160 256 160H424C443.88 160 460 176.12 460 196V340C460 359.88 443.88 376 424 376H256C236.12 376 220 359.88 220 340V196Z' fill='%2310b981'/%3E%3Cpath d='M98 346L202 242L264 300L446 108' stroke='%234ade80' stroke-width='26' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M392 86L476 72L458 156L392 86Z' fill='%234ade80'/%3E%3C/svg%3E",
       "sizes": "192x192 512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
